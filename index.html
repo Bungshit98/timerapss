@@ -60,7 +60,7 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
 .ename{font-size:20px;font-weight:800}
 .rt{text-align:right}
 .ctrl{display:flex;justify-content:space-around;align-items:center;margin:10px 0}
-.play{width:84px;height:84px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--lime),var(--lime2));color:#0D100E;font-size:28px;box-shadow:0 0 22px rgba(140,224,39,.5);cursor:pointer}
+.play{display:grid;place-items:center;touch-action:manipulation;width:84px;height:84px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--lime),var(--lime2));color:#0D100E;font-size:28px;box-shadow:0 0 22px rgba(140,224,39,.5);cursor:pointer}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .pcard{min-height:72px;border-radius:18px;border:1px solid var(--line);background:#161A17;color:#F2F5F0;font-family:inherit;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer}
 .pcard span{font-size:20px}
@@ -206,6 +206,7 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
    <button class="btn ghost" id="btnRand"><svg class="ic" style="display:inline-block;vertical-align:-5px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 7h3c2 0 3 1 4 3l2 4c1 2 2 3 4 3h3M4 17h3c2 0 3-1 4-3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>Acak Menu</button>
   </div>
  </div>
+ <div class="card"><small class="mut">Panduan suara: persiapan, cara gerakan, dan napas saat rest</small><button class="btn ghost" id="voiceBtn" style="margin:8px 0 0">Suara Panduan: ON</button></div>
  <button class="btn" id="btnStartW">Start Workout →</button>
 </section>
 
@@ -274,8 +275,8 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
 
 <script>
 const $=id=>document.getElementById(id);
-const PLAY='<svg class="ic" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>';
-const PAUSE='<svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
+const PLAY='<svg class="ic" style="width:34px;height:34px;fill:currentColor;stroke:none" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg>';
+const PAUSE='<svg class="ic" style="width:34px;height:34px;stroke-width:3.2" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>';
 const FLAME='<svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg>';
 const CHECK='<svg class="ic" style="width:12px;height:12px;stroke-width:2.6" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>';
 const on=(id,fn)=>$(id).addEventListener('click',fn);
@@ -295,7 +296,7 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const xpFor=s=>Math.max(10,Math.round(s/60*5));
 const xpOf=h=>(h.xp!=null&&!isNaN(+h.xp)?+h.xp:xpFor(h.durationSec||0));
 const defPreset=()=>({time:45,rest:45,round:4,moves:[]});
-const defDB=()=>({userProfile:{name:'',age:null,height:null,weight:null},stats:{level:1,xp:0,monthlyPoints:0,streakDays:[]},presets:{Fast:defPreset(),Recovery:defPreset(),'Warm-up':defPreset(),Custom:defPreset()},history:[],settings:{dropboxToken:'',soundEnabled:true,activePreset:'Fast'}});
+const defDB=()=>({userProfile:{name:'',age:null,height:null,weight:null},stats:{level:1,xp:0,monthlyPoints:0,streakDays:[]},presets:{Fast:defPreset(),Recovery:defPreset(),'Warm-up':defPreset(),Custom:defPreset()},history:[],settings:{dropboxToken:'',soundEnabled:true,voiceEnabled:true,activePreset:'Fast'}});
 function mergeDB(src){
  const d=defDB(); if(!src||typeof src!=='object') return d;
  Object.assign(d.userProfile,src.userProfile||{});
@@ -315,6 +316,17 @@ let DB=loadDB();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){toast('Gagal menyimpan ke penyimpanan lokal.');}}
 const P=()=>DB.presets[DB.settings.activePreset]||DB.presets.Fast;
 const weight=()=>DB.userProfile.weight||70;
+const GUIDE={'Wall Sit':{prep:'Punggung rapat ke dinding, lutut sejajar 90 derajat, kaki selebar bahu.',tip:'Jaga lutut di atas pergelangan dan perut tetap kencang.'},'Calf Raises':{prep:'Berdiri tegak, kedua kaki sejajar, pegang sandaran jika perlu.',tip:'Naik pelan ke ujung jari, turun perlahan sampai tumit menyentuh lantai.'},'Glute Bridge':{prep:'Berbaring telentang, lutut ditekuk, telapak kaki rata di lantai.',tip:'Dorong pinggul ke atas, tahan sebentar, lalu turunkan perlahan.'},'Single-Leg Balance':{prep:'Berdiri satu kaki, pandangan lurus ke depan.',tip:'Jaga pinggul tetap rata dan ganti kaki setelah set.'},'Plank':{prep:'Bertumpu pada siku dan ujung kaki, tubuh lurus dari kepala ke tumit.',tip:'Jangan biarkan pinggul turun, tetap bernapas normal.'},'Incline Push-Up':{prep:'Tangan di tepi yang lebih tinggi, tubuh lurus.',tip:'Turunkan dada perlahan, dorong kembali sambil buang napas.'},'Push Up':{prep:'Tangan sejajar bahu, tubuh lurus dari kepala ke tumit.',tip:'Turun terkontrol, siku sekitar 45 derajat dari badan.'},'Pull Up':{prep:'Genggam palang sedikit lebih lebar dari bahu.',tip:'Tarik dada ke arah palang, turun perlahan sampai lengan lurus.'},'Jumping Jack':{prep:'Berdiri tegak, kaki rapat dan tangan di samping badan.',tip:'Lompat ringan, ritme stabil, dan mendarat dengan lutut sedikit ditekuk.'},'Ankle Circles':{prep:'Angkat satu kaki, putar pergelangan kaki perlahan.',tip:'Gerakan kecil dan terkontrol, ganti arah di tengah set.'}};
+const EXPLAIN={'Wall Sit':{what:'Wall sit adalah latihan isometrik untuk paha depan dan bokong, tanpa alat.',how:'Punggung rapat ke dinding, kaki sekitar 60 cm dari dinding, turun sampai lutut 90 derajat seperti duduk di kursi yang tidak terlihat.'},'Calf Raises':{what:'Latihan betis untuk kekuatan pergelangan kaki dan keseimbangan.',how:'Berdiri tegak, kaki sejajar selebar pinggul, angkat tumit setinggi mungkin lalu turunkan perlahan.'},'Glute Bridge':{what:'Latihan bokong dan punggung bawah yang aman untuk pergelangan kaki.',how:'Berbaring telentang, lutut ditekuk, telapak kaki rata di lantai, dorong pinggul ke atas sampai garis dari lutut ke bahu lurus.'},'Single-Leg Balance':{what:'Latihan keseimbangan untuk stabilitas pergelangan kaki.',how:'Berdiri di satu kaki, lutut sedikit ditekuk, tatap satu titik di depan, tangan di pinggang.'},'Plank':{what:'Latihan inti tubuh dengan posisi tubuh tetap lurus.',how:'Bertumpu pada siku dan ujung kaki, badan lurus dari kepala ke tumit, perut dan bokong ditarik ke dalam.'},'Incline Push-Up':{what:'Push-up versi ringan dengan tangan di permukaan yang lebih tinggi.',how:'Tangan selebar bahu di tepi meja atau kursi, badan lurus, turunkan dada perlahan lalu dorong kembali.'},'Push Up':{what:'Latihan dada, bahu, dan trisep dengan berat badan sendiri.',how:'Tangan sejajar bahu, badan lurus dari kepala ke tumit, turun sampai dada dekat lantai dengan siku sekitar 45 derajat.'},'Pull Up':{what:'Latihan punggung dan lengan dengan menarik badan ke atas palang.',how:'Genggam palang sedikit lebih lebar dari bahu, tarik dada ke arah palang, turun perlahan sampai lengan lurus.'},'Jumping Jack':{what:'Latihan kardio ringan untuk melatih seluruh tubuh.',how:'Berdiri tegak, lompat sambil membuka kaki dan mengangkat tangan ke atas, lalu kembali rapat.'},'Ankle Circles':{what:'Latihan mobilitas untuk pergelangan kaki.',how:'Angkat satu kaki sedikit dari lantai, putar pergelangan kaki perlahan, lalu ganti arah.'}};
+function say(t){try{if(!DB.settings.voiceEnabled||!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=0.95;speechSynthesis.speak(u);}catch(e){}}
+function voiceFor(st,i){
+ if(st.type==='REST'){const ng=GUIDE[st.nextName]||{prep:''};say(`Istirahat ${st.target} detik. Tarik napas dalam. Berikutnya ${st.nextName}.`);return;}
+ if(st.type==='PREP'){const ex=EXPLAIN[st.name]||{what:'',how:''};say(`Persiapan. ${st.name}. ${ex.what} ${ex.how} Mulai dalam ${st.target} detik.`);return;}
+ const g=GUIDE[st.name]||{prep:'',tip:''};
+ const first=i===0?'Persiapan. ':'';
+ const what=st.mode==='REP'?'Mulai.':`${st.target} detik.`;
+ say(`${st.name}. ${what}`);
+}
 
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600);}
 function download(name,text,type){const b=new Blob([text],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
@@ -384,7 +396,7 @@ function renderSetting(){
  const k=DB.settings.activePreset,p=P();
  document.querySelectorAll('.pcard').forEach(c=>c.classList.toggle('on',c.dataset.p===k));
  $('vTime').textContent=p.time+' Sec';$('vRest').textContent=p.rest+' Sec';$('vRound').textContent=p.round+' Round';
- $('pStatus').textContent=k;
+ $('pStatus').textContent=k;$('voiceBtn').textContent='Suara Panduan: '+(DB.settings.voiceEnabled?'ON':'OFF');
  $('qList').innerHTML=p.moves.length?p.moves.map((m,i)=>`<div class="qrow"><span>${i+1}. ${esc(m.name)}</span><b>${m.target}${m.mode==='TIME'?'s':'x'} · ${m.mode==='TIME'?'Sec':'Rep'}</b></div>`).join(''):'<div class="empty">Belum ada gerakan. Tekan Create Movement.</div>';
 }
 function stepPreset(k,d){const p=P(),c={time:[5,600,5],rest:[0,300,5],round:[1,10,1]}[k];p[k]=clamp(p[k]+d*c[2],c[0],c[1]);save();renderSetting();}
@@ -394,6 +406,7 @@ function randomize(){
  save();renderSetting();toast('Menu acak dibuat.');
 }
 on('btnRand',randomize);
+on('voiceBtn',()=>{DB.settings.voiceEnabled=!DB.settings.voiceEnabled;save();renderSetting();if(!DB.settings.voiceEnabled){try{speechSynthesis.cancel();}catch(e){}}toast('Suara panduan '+(DB.settings.voiceEnabled?'aktif':'nonaktif'));});
 on('btnStartW',()=>{if(!P().moves.length){toast('Tambahkan gerakan dulu.');return;}startSession();});
 
 /* EXERCISE EDITOR */
@@ -422,7 +435,7 @@ let LAST=null;
 function buildQueue(){
  const p=P(),q=[],mv=p.moves;
  for(let r=1;r<=p.round;r++) mv.forEach((m,i)=>{
-  const lib=LIB[m.name]||{met:3.5};
+  const lib=LIB[m.name]||{met:3.5};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5});
   q.push({type:'WORK',mode:m.mode,name:m.name,target:m.target,round:r,totalRounds:p.round,met:lib.met});
   const isLast=r===p.round&&i===mv.length-1;
   if(!isLast&&p.rest>0){const nx=mv[(i+1)%mv.length];q.push({type:'REST',mode:'TIME',name:'Rest',target:p.rest,nextName:nx.name,round:r,totalRounds:p.round,met:2});}
@@ -433,13 +446,14 @@ function startSession(){
  S={q:buildQueue(),i:0,running:false,rem:0,active:0,kcal:0,name:DB.settings.activePreset};
  go('timer');enter(0);setRunning(true);
 }
-function enter(i){S.i=i;const st=S.q[i];S.rem=st.mode==='TIME'?st.target:0;beep(st.type==='REST'?'rest':'start');renderTimer();}
+function enter(i){S.rep=0;S.i=i;const st=S.q[i];S.rem=st.mode==='TIME'?st.target:0;beep(st.type==='WORK'?'start':'rest');voiceFor(st,i);renderTimer();}
 function advance(){if(S.i+1>=S.q.length)return finish();enter(S.i+1);}
-function setRunning(v){S.running=v;if(v){getAC();wakeOn();}else wakeOff();renderTimer();}
+function setRunning(v){S.running=v;if(v){getAC();wakeOn();}else{wakeOff();try{speechSynthesis.cancel();}catch(e){}}renderTimer();}
 function tick(){
  if(!S.running||!S.q.length)return;
  const st=S.q[S.i];S.active++;S.kcal+=(st.met||3)*weight()/3600;
- if(st.mode==='TIME'){S.rem--;if(S.rem>0&&S.rem<=3)beep('count');if(S.rem<=0)return advance();}
+ if(st.mode==='REP'&&st.type==='WORK'){S.rep++;if(S.rep%3===0&&S.rep/3<=st.target)say(String(S.rep/3));}
+ if(st.mode==='TIME'){S.rem--;if(S.rem>0&&S.rem<=3)beep('count');if(S.rem===Math.floor(st.target/2)&&st.target>=20)say(st.type==='REST'?'Tarik napas dalam, buang perlahan.':'Jaga napas. '+((GUIDE[st.name]||{tip:''}).tip));if(S.rem<=0)return advance();}
  renderTimer();
 }
 setInterval(tick,1000);
@@ -469,9 +483,9 @@ function renderTimer(){
  $('tArc').style.strokeDashoffset=C*(1-frac);
  $('tName').textContent=st.type==='REST'?'REST':st.name.toUpperCase();
  $('tNext').textContent=nextW?nextW.name:'Selesai';
- $('tMsg').textContent=st.type==='REST'?'Istirahat Dulu':rep?'Ayo, Sebentar Lagi':(S.rem<=10?'Ayo, Sebentar Lagi':'Fokus Napas');
+ $('tMsg').textContent=st.type==='PREP'?'Siapkan Posisi':st.type==='REST'?'Istirahat Dulu':rep?'Ayo, Sebentar Lagi':(S.rem<=10?'Ayo, Sebentar Lagi':'Fokus Napas');
  $('skipBtn').title=rep&&st.type==='WORK'?'Selesaikan Set':'Lewati';
- $('tHint').textContent=rep&&st.type==='WORK'?'Tekan ⏭ saat set selesai, lalu istirahat otomatis.':'';
+ $('tHint').textContent=st.type==='PREP'?(((EXPLAIN[st.name]||{}).what||'')+' '+((EXPLAIN[st.name]||{}).how||'')).trim():rep&&st.type==='WORK'?'Tekan ⏭ saat set selesai, lalu istirahat otomatis.':'';
 }
 on('playBtn',()=>{if(!S.q.length){toast('Belum ada latihan aktif.');return;}setRunning(!S.running);});
 on('skipBtn',()=>{if(S.q.length)advance();});
