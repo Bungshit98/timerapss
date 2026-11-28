@@ -282,8 +282,9 @@ const CHECK='<svg class="ic" style="width:12px;height:12px;stroke-width:2.6" vie
 const on=(id,fn)=>$(id).addEventListener('click',fn);
 const KEY='timers_app_db_v1';
 const SC=['onboarding','home','timer','setting','exercise','summary','history'];
-const LIB={'Wall Sit':{mode:'TIME',target:40,met:3.5},'Calf Raises':{mode:'REP',target:15,met:3},'Glute Bridge':{mode:'REP',target:15,met:3.5},'Single-Leg Balance':{mode:'TIME',target:30,met:2.5},'Plank':{mode:'TIME',target:30,met:3},'Incline Push-Up':{mode:'REP',target:12,met:3.8},'Push Up':{mode:'REP',target:10,met:3.8},'Pull Up':{mode:'REP',target:6,met:8},'Jumping Jack':{mode:'TIME',target:30,met:8},'Ankle Circles':{mode:'TIME',target:30,met:2}};
-const GROUPS=[{l:'Push Up',k:['Push Up','Incline Push-Up'],c:'#8CE027',r:62},{l:'Wall Sit',k:['Wall Sit'],c:'#E94FD0',r:50},{l:'Pull Up',k:['Pull Up'],c:'#FFE14D',r:38},{l:'Jumping Jack',k:['Jumping Jack','Calf Raises'],c:'#FF7A1A',r:26}];
+const LIB={'Wall Sit':{mode:'TIME',target:40,met:2.8},'Calf Raises':{mode:'REP',target:15,met:2.5},'Glute Bridge':{mode:'REP',target:15,met:2.6},'Single-Leg Balance':{mode:'TIME',target:30,met:2.0},'Plank':{mode:'TIME',target:30,met:2.5},'Incline Push-Up':{mode:'REP',target:12,met:3.8},'Push Up':{mode:'REP',target:10,met:3.8},'Pull Up':{mode:'REP',target:6,met:8},'Jumping Jack':{mode:'TIME',target:30,met:8},'Ankle Circles':{mode:'TIME',target:30,met:2}};
+const RING_COLORS=['#8CE027','#E94FD0','#FFE14D','#FF7A1A'];
+const RING_RADII=[62,50,38,26];
 const RANKS=[[7,'ATHLETE'],[5,'PRO'],[3,'AMATEUR'],[1,'ROOKIE']];
 const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const pad=n=>String(n).padStart(2,'0');
@@ -296,13 +297,15 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const xpFor=s=>Math.max(10,Math.round(s/60*5));
 const xpOf=h=>(h.xp!=null&&!isNaN(+h.xp)?+h.xp:xpFor(h.durationSec||0));
 const defPreset=()=>({time:45,rest:45,round:4,moves:[]});
-const defDB=()=>({userProfile:{name:'',age:null,height:null,weight:null},stats:{level:1,xp:0,monthlyPoints:0,streakDays:[]},presets:{Fast:defPreset(),Recovery:defPreset(),'Warm-up':defPreset(),Custom:defPreset()},history:[],settings:{dropboxToken:'',soundEnabled:true,voiceEnabled:true,activePreset:'Fast'}});
+const defDB=()=>({userProfile:{name:'',age:null,height:null,weight:null},stats:{level:1,xp:0,monthlyPoints:0,streakDays:[]},presets:{Fast:defPreset(),Recovery:defPreset(),'Warm-up':defPreset(),Custom:defPreset()},history:[],customMoves:[],settings:{dropboxToken:'',soundEnabled:true,voiceEnabled:true,activePreset:'Fast'}});
 function mergeDB(src){
  const d=defDB(); if(!src||typeof src!=='object') return d;
  Object.assign(d.userProfile,src.userProfile||{});
  Object.assign(d.stats,src.stats||{});
+ d.customMoves=Array.isArray(src.customMoves)?src.customMoves.filter(m=>m&&m.name&&m.mode&&(m.mode==='TIME'||m.mode==='REP')).map(m=>({name:String(m.name).trim(),mode:m.mode,target:Math.max(1,+m.target||1),met:Math.max(0.1,+m.met||2.8)})):[];
  if(src.presets&&typeof src.presets==='object') for(const k in src.presets){const p=src.presets[k]||{};d.presets[k]={...defPreset(),...p,moves:Array.isArray(p.moves)?p.moves.filter(m=>m&&m.name):[]};}
  if(Array.isArray(src.history)) d.history=src.history.filter(h=>h&&h.date&&h.name);
+ d.customMoves.forEach(m=>{if(!LIB[m.name])LIB[m.name]=m;});
  Object.assign(d.settings,src.settings||{});
  if(!d.presets[d.settings.activePreset]) d.settings.activePreset='Fast';
  return d;
@@ -345,6 +348,20 @@ function weekKeys(){return weekDays().filter(d=>dayXp(d)>0).map(dayKey);}
 function streakN(){const d=new Date();if(dayXp(d)===0)d.setDate(d.getDate()-1);let n=0;while(dayXp(d)>0&&n<3650){n++;d.setDate(d.getDate()-1);}return n;}
 function levelInfo(){const xp=totalXp(),lvl=Math.floor(xp/300)+1;const rank=(RANKS.find(([m])=>lvl>=m)||RANKS[3])[1];return{xp,lvl,rank,pct:(xp%300)/300*100};}
 function countMoves(keys){return DB.history.reduce((s,h)=>s+(h.moves||[]).filter(m=>keys.includes(m)).length,0);}
+function allLibrary(){return Object.keys(LIB).map(name=>({name,...LIB[name]}));}
+function registerCustomMove(name,mode,target,met=2.8){
+ const n=String(name||'').trim();if(!n)return null;
+ const md=mode==='REP'?'REP':'TIME',tg=Math.max(1,parseInt(target,10)||1);
+ const existing=Object.keys(LIB).find(k=>k.toLowerCase()===n.toLowerCase());
+ if(existing){LIB[existing].mode=md;LIB[existing].target=tg;return existing;}
+ const custom=DB.customMoves.find(m=>String(m.name).toLowerCase()===n.toLowerCase());
+ const obj={name:n,mode:md,target:tg,met:2.8};
+ if(custom)Object.assign(custom,obj);else DB.customMoves.push(obj);
+ LIB[n]={mode:md,target:tg,met:2.8};
+ return n;
+}
+function registerMovesFromDB(){(DB.customMoves||[]).forEach(m=>registerCustomMove(m.name,m.mode,m.target,m.met||2.8));}
+registerMovesFromDB();
 
 /* NAVIGATION */
 function go(n){
@@ -379,10 +396,16 @@ function renderHome(){
  $('rank').textContent=L.rank;
  $('lvlBar').style.width=L.pct+'%';
  $('monthPts').textContent=monthXp();
- const C=GROUPS.map(g=>2*Math.PI*g.r);
- const vals=GROUPS.map(g=>countMoves(g.k)*10);
- $('rings').innerHTML='<svg class="ringsvg" viewBox="0 0 140 140">'+GROUPS.map((g,i)=>{const f=Math.min(1,vals[i]/300);return `<circle cx="70" cy="70" r="${g.r}" class="rtrk"/><circle cx="70" cy="70" r="${g.r}" fill="none" stroke="${g.c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C[i]}" stroke-dashoffset="${C[i]*(1-f)}" transform="rotate(-90 70 70)"/>`;}).join('')+'</svg>';
- $('legend').innerHTML=GROUPS.map((g,i)=>`<li><i style="background:${g.c}"></i><span>${g.l}</span><b>${vals[i]}/300 XP</b></li>`).join('');
+ const moveXP={};
+ DB.history.forEach(h=>{(h.moves||[]).forEach(m=>{const n=String(m||'').trim();if(n)moveXP[n]=(moveXP[n]||0)+10;});});
+ const candidates=Object.keys(moveXP).map(name=>({name,xp:moveXP[name]})).sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name));
+ const seen=new Set(candidates.map(x=>x.name.toLowerCase()));
+ const fallbackMoves=[...(P().moves||[]),...allLibrary()];
+ fallbackMoves.forEach(m=>{const n=String(m.name||'').trim();if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());candidates.push({name:n,xp:0});}});
+ const top=candidates.slice(0,4);
+ const C=top.map((_,i)=>2*Math.PI*RING_RADII[i]);
+ $('rings').innerHTML='<svg class="ringsvg" viewBox="0 0 140 140">'+top.map((g,i)=>{const r=RING_RADII[i],f=Math.min(1,g.xp/300);return `<circle cx="70" cy="70" r="${r}" class="rtrk"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${RING_COLORS[i]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C[i]}" stroke-dashoffset="${C[i]*(1-f)}" transform="rotate(-90 70 70)"/>`;}).join('')+'</svg>';
+ $('legend').innerHTML=top.map((g,i)=>`<li><i style="background:${RING_COLORS[i]}"></i><span>${esc(g.name)}</span><b>${g.xp}/300 XP</b></li>`).join('');
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return dayXp(d);});
  const mx=Math.max(1,...days);
  const pts=days.map((v,i)=>[i*48+6,56-(v/mx)*46]);
@@ -442,7 +465,7 @@ let LAST=null;
 function buildQueue(){
  const p=P(),q=[],mv=p.moves;
  for(let r=1;r<=p.round;r++) mv.forEach((m,i)=>{
-  const lib=LIB[m.name]||{met:3.5};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5});
+  const lib=LIB[m.name]||{met:2.8};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5});
   q.push({type:'WORK',mode:m.mode,name:m.name,target:m.target,round:r,totalRounds:p.round,met:lib.met});
   const isLast=r===p.round&&i===mv.length-1;
   if(!isLast&&p.rest>0){const nx=mv[(i+1)%mv.length];q.push({type:'REST',mode:'TIME',name:'Rest',target:p.rest,nextName:nx.name,round:r,totalRounds:p.round,met:2});}
@@ -548,7 +571,9 @@ function programMD(){
 }
 function fullMD(){
  const u=DB.userProfile,L=levelInfo();
- let o=`# TIMER'S APP MEMORY CARD\n\n## Profile\n- Name: ${u.name||''}\n- Age: ${u.age??''}\n- Height: ${u.height??''}\n- Weight: ${u.weight??''}\n\n## Stats\n- Level: ${L.lvl}\n- XP: ${L.xp}\n- Monthly Points: ${monthXp()}\n- Streak: ${weekKeys().join(', ')}\n\n## Settings\n- Sound: ${DB.settings.soundEnabled}\n\n## History\n`;
+ let o=`# TIMER'S APP MEMORY CARD\n\n## Profile\n- Name: ${u.name||''}\n- Age: ${u.age??''}\n- Height: ${u.height??''}\n- Weight: ${u.weight??''}\n\n## Stats\n- Level: ${L.lvl}\n- XP: ${L.xp}\n- Monthly Points: ${monthXp()}\n- Streak: ${weekKeys().join(', ')}\n\n## Settings\n- Sound: ${DB.settings.soundEnabled}\n\n## Custom Moves\n`;
+ DB.customMoves.forEach(m=>{o+=`- ${m.name} | ${m.target}${m.mode==='TIME'?'s':'x'} | met ${m.met||2.8}\n`;});
+ o+='\n## History\n';
  DB.history.forEach(h=>{o+=`- ${h.date} | ${h.name} | ${h.durationSec} | ${Math.round(h.calories||0)} | ${h.ankleStatus||'Aman'} | ${xpOf(h)}\n`;});
  for(const k in DB.presets){const p=DB.presets[k];o+=`\n## Program: ${k}\n- Mode: ${k}\n- Round: ${p.round}\n- Rest: ${p.rest}s\n- Time: ${p.time}s\n`;p.moves.forEach(m=>{o+=`- ${m.name} | ${m.target}${m.mode==='TIME'?'s':'x'} | rest ${p.rest}s\n`;});}
  return o;
@@ -562,19 +587,24 @@ function parseMD(text){
   if(m=l.match(/^##\s*Program:\s*(.+)$/i)){newProg(m[1].trim());sec='program';continue;}
   if(m=l.match(/^##\s*(.+)$/)){
    const t=m[1].toLowerCase();
-   sec=t.includes('profile')?'profile':t.includes('stat')?'stats':t.includes('setting')?'settings':t.includes('history')?'history':t.includes('gerakan')?'program':'';
+   sec=t.includes('profile')?'profile':t.includes('stat')?'stats':t.includes('setting')?'settings':t.includes('history')?'history':t.includes('custom moves')?'custommoves':t.includes('gerakan')?'program':'';
    if(sec==='program'&&!prog)newProg('Custom');
    continue;
   }
   if(l.startsWith('- ')&&l.includes('|')){
    const pt=l.slice(2).split('|').map(x=>x.trim());
+   if(sec==='custommoves'){
+    const mm=(pt[1]||'').match(/(\d+)\s*([sx])/i);
+    if(pt[0]&&mm){registerCustomMove(pt[0],mm[2].toLowerCase()==='s'?'TIME':'REP',+mm[1],2.8);R.found++;}else R.bad++;
+    continue;
+   }
    if(sec==='history'){
     const d=new Date(pt[0]);
     if(!isNaN(d)&&pt.length>=3){R.hist.push({id:uid(),name:pt[1]||'Workout',date:localISO(d),durationSec:+pt[2]||0,calories:+pt[3]||0,ankleStatus:pt[4]||'Aman',xp:pt[5]?+pt[5]:undefined,moves:[]});R.found++;}else R.bad++;
     continue;
    }
    const mm=(pt[1]||'').match(/(\d+)\s*([sx])/i),rr=(pt[2]||'').match(/rest\s*(\d+)/i);
-   if(sec==='program'&&prog&&pt[0]&&mm){prog.moves.push({name:pt[0],mode:mm[2].toLowerCase()==='s'?'TIME':'REP',target:+mm[1],rest:rr?+rr[1]:null});R.found++;}
+   if(sec==='program'&&prog&&pt[0]&&mm){const mode=mm[2].toLowerCase()==='s'?'TIME':'REP',target=+mm[1];prog.moves.push({name:pt[0],mode,target,rest:rr?+rr[1]:null});R.found++;}
    else R.bad++;
    continue;
   }
@@ -597,6 +627,8 @@ function applyMD(text){
  const R=parseMD(text);
  if(!R.found){toast('Memory Card tidak dapat dibaca.');return false;}
  for(const k in R.prof)DB.userProfile[k]=k==='name'?R.prof[k]:(parseFloat(R.prof[k])||null);
+ const importedMoves=[];
+ R.progs.forEach(p=>p.moves.forEach(m=>{const n=registerCustomMove(m.name,m.mode,m.target,2.8);if(n)importedMoves.push(n);}));
  if(R.sound!==null)DB.settings.soundEnabled=R.sound;
  R.hist.forEach(h=>{if(!DB.history.some(x=>x.date===h.date&&x.name===h.name))DB.history.push(h);});
  R.progs.forEach(p=>{
