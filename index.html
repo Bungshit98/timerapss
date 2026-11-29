@@ -270,6 +270,7 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
 </div>
 
 <div class="modal" id="addMd" hidden><div class="sheet"><div class="row between" style="margin-bottom:10px"><h1 style="margin:0;font-size:16px">TAMBAH GERAKAN</h1><button class="ib" id="gCancel" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><label>Nama olahraga<input id="gName" type="text" placeholder="Contoh: Squat" autocomplete="off"></label><label>Penjelasan (dibacakan narator saat persiapan)<textarea id="gDesc" placeholder="Contoh: Berdiri kaki selebar bahu, turun perlahan seperti duduk, lalu naik lagi."></textarea></label><div class="row"><label style="flex:1">Mode<button class="btn ghost" id="gMode" type="button" style="margin:6px 0 0">Sec</button></label><label style="flex:1">Target<input id="gTarget" type="number" inputmode="numeric" placeholder="30 atau 12"></label></div><button class="btn" id="gSave">Simpan Gerakan</button></div></div>
+<div class="modal" id="pickMd" hidden><div class="sheet"><div class="row between" style="margin-bottom:10px"><h1 style="margin:0;font-size:16px">PILIH GERAKAN</h1><button class="ib" id="pickX" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="pickList"></div></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="impMd" accept=".md,.txt,text/markdown,text/plain" hidden>
 <input type="file" id="impJson" accept=".json,application/json" hidden>
@@ -426,6 +427,19 @@ function renderSlots(){
 on('btnAddEx',()=>{$('gName').value='';$('gDesc').value='';$('gTarget').value='';$('addMd').dataset.mode='TIME';$('gMode').textContent='Sec';$('addMd').hidden=false;setTimeout(()=>$('gName').focus(),50);});
 on('gMode',()=>{const m=$('addMd');m.dataset.mode=m.dataset.mode==='TIME'?'REP':'TIME';$('gMode').textContent=m.dataset.mode==='TIME'?'Sec':'Rep';});
 on('gCancel',()=>{$('addMd').hidden=true;});
+let PICK=-1;
+function openPicker(i){PICK=i;$('pickList').innerHTML=Object.keys(LIB).map(n=>`<button class="qrow" data-pick="${esc(n)}" style="width:100%;border:0;color:#F2F5F0;font-family:inherit;font-size:14px;text-align:left;cursor:pointer">${esc(n)}</button>`).join('')+'<button class="qrow" data-pick="__ketik" style="width:100%;border:0;color:#8CE027;font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer">Ketik nama sendiri</button><button class="qrow" data-pick="" style="width:100%;border:0;color:#ff5a5a;font-family:inherit;font-size:14px;text-align:left;cursor:pointer">Kosongkan slot</button>';$('pickMd').hidden=false;}
+function pickChoose(v){
+ $('pickMd').hidden=true;
+ const i=PICK;if(i<0)return;
+ if(v==='__ketik'){const x=document.querySelectorAll('#slots input[data-i]')[i];if(x)x.focus();return;}
+ if(v===''){DRAFT[i]=null;renderSlots();return;}
+ const lib=LIB[v]||{mode:'TIME',target:30};
+ const desc=DRAFT[i]&&DRAFT[i].desc;
+ DRAFT[i]={name:v,mode:lib.mode,target:lib.mode==='TIME'?P().time:lib.target,desc};
+ renderSlots();
+}
+on('pickX',()=>{$('pickMd').hidden=true;});
 on('gSave',()=>{const name=$('gName').value.trim();if(!name){toast('Nama olahraga diisi dulu.');return;}const mode=$('addMd').dataset.mode||'TIME';const t=parseInt($('gTarget').value,10);const target=t>0?t:(mode==='TIME'?P().time:12);DRAFT.push({name:name.slice(0,60),mode,target,rest:null,desc:$('gDesc').value.trim().slice(0,300)||undefined});$('addMd').hidden=true;renderSlots();toast('Gerakan ditambahkan. Tekan Save Workout.');});
 on('btnSaveEx',()=>{P().moves=DRAFT.filter(Boolean).map(m=>({...m}));save();toast('Workout tersimpan.');go('setting');});
 
@@ -740,7 +754,9 @@ on('dbxRes',async()=>{
 
 /* EVENTS */
 document.addEventListener('click',e=>{
+ if(e.target.matches&&e.target.matches('input[data-i]')){openPicker(+e.target.dataset.i);e.target.blur();return;}
  const t=e.target.closest('button,[data-go]');if(!t)return;
+ if(t.dataset.pick!==undefined){pickChoose(t.dataset.pick);return;}
  if(t.dataset.go){go(t.dataset.go);return;}
  if(t.dataset.step){const[k,d]=t.dataset.step.split(':');stepPreset(k,+d);return;}
  if(t.dataset.p){DB.settings.activePreset=t.dataset.p;save();renderSetting();return;}
