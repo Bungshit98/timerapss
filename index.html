@@ -242,144 +242,6 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
   <button class="htab on" data-f="all">All</button>
   <button class="htab" data-f="minggu">Minggu</button>
   <button class="htab" data-f="bulan">Bulan</button>
-  <button class="htab" data-f="custom">Custom</butset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:40}
-.sheet{width:min(430px,100%);background:#11150F;border:1px solid var(--line);border-radius:26px 26px 0 0;padding:16px;max-height:90vh;overflow-y:auto}
-</style>
-</head>
-<body>
-<div id="app">
-
-<section id="s-onboarding" class="screen">
- <div class="hdr"><span style="width:44px"></span><h1>Timer's App</h1><span style="width:44px"></span></div>
- <div class="card">
-  <p class="mut c">Isi profilmu. Berat dipakai untuk estimasi kalori.</p>
-  <label>Nama<input id="iName" type="text" placeholder="Nama kamu"></label>
-  <label>Usia (tahun)<input id="iAge" type="number" inputmode="numeric"></label>
-  <label>Tinggi (cm)<input id="iH" type="number" inputmode="numeric"></label>
-  <label>Berat (kg)<input id="iW" type="number" inputmode="decimal"></label>
-  <label>Dropbox Access Token (opsional)<input id="iTok" type="password" placeholder="Kosongkan jika tidak dipakai"></label>
- </div>
- <button class="btn" id="pSave">Time Start</button>
-</section>
-
-<section id="s-home" class="screen">
- <div class="hdr">
-  <div class="row"><div class="av" id="av">P</div><div class="grt">Selamat Datang,<b id="hName"></b>di Timer's App</div></div>
- </div>
- <div class="card row">
-  <div id="rings" class="rings"></div>
-  <ul id="legend" class="legend"></ul>
- </div>
- <div class="card">
-  <div class="row between">
-   <div><small class="mut">Monthly Point</small><div class="big" id="monthPts">0</div></div>
-   <svg id="spark" class="spark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
-  </div>
- </div>
- <div class="card">
-  <div class="row between">
-   <div><small class="mut">Quests Level Daily</small><div class="big" id="lvl">Lvl 1</div><small class="mut" id="lvlXp"></small></div>
-   <span class="rank" id="rank">ROOKIE</span>
-  </div>
-  <div class="xpbar"><i id="lvlBar" style="width:0"></i></div>
-  <div id="week" class="week"></div>
-  <small class="mut">Streak <b id="streak">0</b> hari · Never Miss Twice</small>
- </div>
- <div class="grid2">
-  <button class="btn ghost" data-go="setting">Workout Setting</button>
-  <button class="btn ghost" data-go="history">History</button>
- </div>
- <div class="card">
-  <small class="mut">Data</small>
-  <div class="grid2" style="margin-top:8px">
-   <button class="btn ghost" id="jsonExp">Export JSON</button>
-   <button class="btn ghost" id="jsonImp">Import JSON</button>
-   <button class="btn ghost" id="dbxBak">Dropbox Backup</button>
-   <button class="btn ghost" id="dbxRes">Dropbox Restore</button><button class="btn ghost" id="resetBtn" style="grid-column:1/-1;color:#ff5a5a;border-color:rgba(255,90,90,.45)">Reset Semua Data</button>
-  </div>
- </div>
- <button class="btn" id="btnStart"><svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px;fill:currentColor;stroke:none" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg> Mulai Latihan</button>
- <button class="btn ghost" id="btnResume" hidden>Lanjut Latihan</button>
-</section>
-
-<section id="s-timer" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Timer</h1><button class="ib" data-go="setting" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
- <div class="card tcard">
-  <div class="row between mut"><span id="tRound">Round - / -</span><span id="tKcal"><svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg> 0 kcal</span></div>
-  <div class="ringbox">
-   <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" class="trk"/><circle id="tArc" cx="100" cy="100" r="90" class="arc" stroke-dasharray="565.49" stroke-dashoffset="565.49"/></svg>
-   <div class="tcenter"><div id="tBig" class="tbig">00:00</div><div id="tMsg" class="mut">Siap</div></div>
-  </div>
- </div>
- <div class="card row between">
-  <div><small class="mut">Name Exercise</small><div class="ename" id="tName">-</div><small class="mut">Next: <b id="tNext">-</b></small></div>
-  <div class="rt"><small class="mut">Your Level Now</small><br><b id="tRank">ROOKIE</b></div>
- </div>
- <div class="ctrl">
-  <button class="ib big" id="prevBtn" aria-label="Sebelumnya"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-  <button class="play" id="playBtn" aria-label="Main atau jeda"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-  <button class="ib big" id="skipBtn" aria-label="Lewati atau selesai set"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><path d="M19 5v14"/></svg></button>
- </div>
- <p class="mut c" id="tHint"></p>
-</section>
-
-<section id="s-setting" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Setting</h1><button class="ib mdb" id="mdBtn" aria-label="Memory Card">.md</button></div>
- <div class="presets">
-  <button class="pcard" data-p="Fast"><span><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Fast</button>
-  <button class="pcard" data-p="Recovery"><span><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span>Recovery</button>
-  <button class="pcard" data-p="Warm-up"><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg></span>Warm-up</button>
-  <button class="pcard" data-p="Custom"><span><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span>Custom</button>
- </div>
- <div class="card">
-  <div class="step"><span>Time</span><div class="sv"><button data-step="time:-1" aria-label="Kurangi">−</button><b id="vTime"></b><button data-step="time:1" aria-label="Tambah">+</button></div></div>
-  <div class="step"><span>Rest</span><div class="sv"><button data-step="rest:-1" aria-label="Kurangi">−</button><b id="vRest"></b><button data-step="rest:1" aria-label="Tambah">+</button></div></div>
-  <div class="step"><span>Round</span><div class="sv"><button data-step="round:-1" aria-label="Kurangi">−</button><b id="vRound"></b><button data-step="round:1" aria-label="Tambah">+</button></div></div>
- </div>
- <div class="card">
-  <div class="mut" style="margin-bottom:8px">Your Exercise · Status: <b id="pStatus"></b></div>
-  <div id="qList"></div>
-  <div class="grid2" style="margin-top:8px">
-   <button class="btn ghost" data-go="exercise">Create Movement →</button>
-   <button class="btn ghost" id="btnRand"><svg class="ic" style="display:inline-block;vertical-align:-5px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 7h3c2 0 3 1 4 3l2 4c1 2 2 3 4 3h3M4 17h3c2 0 3-1 4-3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>Acak Menu</button>
-  </div>
- </div>
- <div class="card"><small class="mut">Panduan suara: persiapan, cara gerakan, dan napas saat rest</small><button class="btn ghost" id="voiceBtn" style="margin:8px 0 0">Suara Panduan: ON</button><button class="btn ghost" id="voiceTest" style="margin:0">Tes Suara</button></div>
- <button class="btn" id="btnStartW">Start Workout →</button>
-</section>
-
-<section id="s-exercise" class="screen">
- <div class="hdr"><button class="ib" data-go="setting" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Exercise Setting</h1><span style="width:44px"></span></div>
- <div id="slots"></div>
- <button class="btn" id="btnSaveEx">Save Workout →</button>
-</section>
-
-<section id="s-summary" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Summary</h1><button class="ib" id="sumExp" aria-label="Export ringkasan"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button></div>
- <div class="trophy">
-  <svg viewBox="0 0 120 120" fill="none" stroke="#8CE027" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 18h48v26a24 24 0 0 1-48 0z"/><path d="M36 28H20a14 14 0 0 0 16 22M84 28h16a14 14 0 0 1-16 22"/><path d="M60 68v20M42 102h36M50 88h20"/></svg>
-  <p class="mut">hari ini kamu sungguh</p><b>Hebat, Kawan!</b>
- </div>
- <div class="tstat">
-  <div class="card"><small class="mut">Calories</small><b id="ssKcal">0</b><small class="mut">kcal</small></div>
-  <div class="card"><small class="mut">Total Time</small><b id="ssTime">00:00</b><small class="mut">MM:SS</small></div>
- </div>
- <div class="card">
-  <small class="mut">Recovery Check-in</small>
-  <div class="ank"><button data-ankle="Aman">Aman</button><button data-ankle="Agak Pegal">Agak Pegal</button><button data-ankle="Nyeri">Nyeri</button></div>
- </div>
- <div class="grid2">
-  <button class="btn ghost" id="ulangi">Ulangi</button>
-  <button class="btn" id="sumHome">Home</button>
- </div>
-</section>
-
-<section id="s-history" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout History</h1><span style="width:44px"></span></div>
- <div class="tabs">
-  <button class="htab on" data-f="all">All</button>
-  <button class="htab" data-f="minggu">Minggu</button>
-  <button class="htab" data-f="bulan">Bulan</button>
   <button class="htab" data-f="custom">Custom</button>
  </div>
  <div class="row custom" id="hCustom" hidden><input type="date" id="hFrom"><input type="date" id="hTo"></div>
@@ -420,9 +282,8 @@ const CHECK='<svg class="ic" style="width:12px;height:12px;stroke-width:2.6" vie
 const on=(id,fn)=>$(id).addEventListener('click',fn);
 const KEY='timers_app_db_v1';
 const SC=['onboarding','home','timer','setting','exercise','summary','history'];
-const LIB={'Wall Sit':{mode:'TIME',target:40,met:2.8},'Calf Raises':{mode:'REP',target:15,met:2.5},'Glute Bridge':{mode:'REP',target:15,met:2.6},'Single-Leg Balance':{mode:'TIME',target:30,met:2.0},'Plank':{mode:'TIME',target:30,met:2.5},'Incline Push-Up':{mode:'REP',target:12,met:3.8},'Push Up':{mode:'REP',target:10,met:3.8},'Pull Up':{mode:'REP',target:6,met:8},'Jumping Jack':{mode:'TIME',target:30,met:8},'Ankle Circles':{mode:'TIME',target:30,met:2}};
-const RING_COLORS=['#8CE027','#E94FD0','#FFE14D','#FF7A1A'];
-const RING_RADII=[62,50,38,26];
+const LIB={'Wall Sit':{mode:'TIME',target:40,met:3.5},'Calf Raises':{mode:'REP',target:15,met:3},'Glute Bridge':{mode:'REP',target:15,met:3.5},'Single-Leg Balance':{mode:'TIME',target:30,met:2.5},'Plank':{mode:'TIME',target:30,met:3},'Incline Push-Up':{mode:'REP',target:12,met:3.8},'Push Up':{mode:'REP',target:10,met:3.8},'Pull Up':{mode:'REP',target:6,met:8},'Jumping Jack':{mode:'TIME',target:30,met:8},'Ankle Circles':{mode:'TIME',target:30,met:2}};
+const GROUPS=[{l:'Push Up',k:['Push Up','Incline Push-Up'],c:'#8CE027',r:62},{l:'Wall Sit',k:['Wall Sit'],c:'#E94FD0',r:50},{l:'Pull Up',k:['Pull Up'],c:'#FFE14D',r:38},{l:'Jumping Jack',k:['Jumping Jack','Calf Raises'],c:'#FF7A1A',r:26}];
 const RANKS=[[7,'ATHLETE'],[5,'PRO'],[3,'AMATEUR'],[1,'ROOKIE']];
 const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
 const pad=n=>String(n).padStart(2,'0');
@@ -435,15 +296,13 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const xpFor=s=>Math.max(10,Math.round(s/60*5));
 const xpOf=h=>(h.xp!=null&&!isNaN(+h.xp)?+h.xp:xpFor(h.durationSec||0));
 const defPreset=()=>({time:45,rest:45,round:4,moves:[]});
-const defDB=()=>({userProfile:{name:'',age:null,height:null,weight:null},stats:{level:1,xp:0,monthlyPoints:0,streakDays:[]},presets:{Fast:defPreset(),Recovery:defPreset(),'Warm-up':defPreset(),Custom:defPreset()},history:[],customMoves:[],settings:{dropboxToken:'',soundEnabled:true,voiceEnabled:true,activePreset:'Fast'}});
+const defDB=()=>({userProfile:{name:'',age:null,height:null,weight:null},stats:{level:1,xp:0,monthlyPoints:0,streakDays:[]},presets:{Fast:defPreset(),Recovery:defPreset(),'Warm-up':defPreset(),Custom:defPreset()},history:[],settings:{dropboxToken:'',soundEnabled:true,voiceEnabled:true,activePreset:'Fast'}});
 function mergeDB(src){
  const d=defDB(); if(!src||typeof src!=='object') return d;
  Object.assign(d.userProfile,src.userProfile||{});
  Object.assign(d.stats,src.stats||{});
- d.customMoves=Array.isArray(src.customMoves)?src.customMoves.filter(m=>m&&m.name&&m.mode&&(m.mode==='TIME'||m.mode==='REP')).map(m=>({name:String(m.name).trim(),mode:m.mode,target:Math.max(1,+m.target||1),met:Math.max(0.1,+m.met||2.8)})):[];
  if(src.presets&&typeof src.presets==='object') for(const k in src.presets){const p=src.presets[k]||{};d.presets[k]={...defPreset(),...p,moves:Array.isArray(p.moves)?p.moves.filter(m=>m&&m.name):[]};}
  if(Array.isArray(src.history)) d.history=src.history.filter(h=>h&&h.date&&h.name);
- d.customMoves.forEach(m=>{if(!LIB[m.name])LIB[m.name]=m;});
  Object.assign(d.settings,src.settings||{});
  if(!d.presets[d.settings.activePreset]) d.settings.activePreset='Fast';
  return d;
@@ -486,20 +345,6 @@ function weekKeys(){return weekDays().filter(d=>dayXp(d)>0).map(dayKey);}
 function streakN(){const d=new Date();if(dayXp(d)===0)d.setDate(d.getDate()-1);let n=0;while(dayXp(d)>0&&n<3650){n++;d.setDate(d.getDate()-1);}return n;}
 function levelInfo(){const xp=totalXp(),lvl=Math.floor(xp/300)+1;const rank=(RANKS.find(([m])=>lvl>=m)||RANKS[3])[1];return{xp,lvl,rank,pct:(xp%300)/300*100};}
 function countMoves(keys){return DB.history.reduce((s,h)=>s+(h.moves||[]).filter(m=>keys.includes(m)).length,0);}
-function allLibrary(){return Object.keys(LIB).map(name=>({name,...LIB[name]}));}
-function registerCustomMove(name,mode,target,met=2.8){
- const n=String(name||'').trim();if(!n)return null;
- const md=mode==='REP'?'REP':'TIME',tg=Math.max(1,parseInt(target,10)||1);
- const existing=Object.keys(LIB).find(k=>k.toLowerCase()===n.toLowerCase());
- if(existing){LIB[existing].mode=md;LIB[existing].target=tg;return existing;}
- const custom=DB.customMoves.find(m=>String(m.name).toLowerCase()===n.toLowerCase());
- const obj={name:n,mode:md,target:tg,met:2.8};
- if(custom)Object.assign(custom,obj);else DB.customMoves.push(obj);
- LIB[n]={mode:md,target:tg,met:2.8};
- return n;
-}
-function registerMovesFromDB(){(DB.customMoves||[]).forEach(m=>registerCustomMove(m.name,m.mode,m.target,m.met||2.8));}
-registerMovesFromDB();
 
 /* NAVIGATION */
 function go(n){
@@ -534,16 +379,10 @@ function renderHome(){
  $('rank').textContent=L.rank;
  $('lvlBar').style.width=L.pct+'%';
  $('monthPts').textContent=monthXp();
- const moveXP={};
- DB.history.forEach(h=>{(h.moves||[]).forEach(m=>{const n=String(m||'').trim();if(n)moveXP[n]=(moveXP[n]||0)+10;});});
- const candidates=Object.keys(moveXP).map(name=>({name,xp:moveXP[name]})).sort((a,b)=>b.xp-a.xp||a.name.localeCompare(b.name));
- const seen=new Set(candidates.map(x=>x.name.toLowerCase()));
- const fallbackMoves=[...(P().moves||[]),...allLibrary()];
- fallbackMoves.forEach(m=>{const n=String(m.name||'').trim();if(n&&!seen.has(n.toLowerCase())){seen.add(n.toLowerCase());candidates.push({name:n,xp:0});}});
- const top=candidates.slice(0,4);
- const C=top.map((_,i)=>2*Math.PI*RING_RADII[i]);
- $('rings').innerHTML='<svg class="ringsvg" viewBox="0 0 140 140">'+top.map((g,i)=>{const r=RING_RADII[i],f=Math.min(1,g.xp/300);return `<circle cx="70" cy="70" r="${r}" class="rtrk"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${RING_COLORS[i]}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C[i]}" stroke-dashoffset="${C[i]*(1-f)}" transform="rotate(-90 70 70)"/>`;}).join('')+'</svg>';
- $('legend').innerHTML=top.map((g,i)=>`<li><i style="background:${RING_COLORS[i]}"></i><span>${esc(g.name)}</span><b>${g.xp}/300 XP</b></li>`).join('');
+ const C=GROUPS.map(g=>2*Math.PI*g.r);
+ const vals=GROUPS.map(g=>countMoves(g.k)*10);
+ $('rings').innerHTML='<svg class="ringsvg" viewBox="0 0 140 140">'+GROUPS.map((g,i)=>{const f=Math.min(1,vals[i]/300);return `<circle cx="70" cy="70" r="${g.r}" class="rtrk"/><circle cx="70" cy="70" r="${g.r}" fill="none" stroke="${g.c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C[i]}" stroke-dashoffset="${C[i]*(1-f)}" transform="rotate(-90 70 70)"/>`;}).join('')+'</svg>';
+ $('legend').innerHTML=GROUPS.map((g,i)=>`<li><i style="background:${g.c}"></i><span>${g.l}</span><b>${vals[i]}/300 XP</b></li>`).join('');
  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return dayXp(d);});
  const mx=Math.max(1,...days);
  const pts=days.map((v,i)=>[i*48+6,56-(v/mx)*46]);
@@ -579,10 +418,11 @@ on('btnStartW',()=>{if(!P().moves.length){toast('Tambahkan gerakan dulu.');retur
 
 /* EXERCISE EDITOR */
 let DRAFT=[];
-function openExercise(){DRAFT=[...Array(9)].map((_,i)=>P().moves[i]?{...P().moves[i]}:null);renderSlots();}
+function openExercise(){DRAFT=[...Array(Math.max(9,P().moves.length))].map((_,i)=>P().moves[i]?{...P().moves[i]}:null);renderSlots();}
 function renderSlots(){
- $('slots').innerHTML=DRAFT.map((m,i)=>`<div class="slot"><span class="sn">${i+1}</span><select data-i="${i}" aria-label="Gerakan ${i+1}"><option value="">— Kosong —</option>${m&&!LIB[m.name]?`<option value="${esc(m.name)}" selected>${esc(m.name)}</option>`:''}${Object.keys(LIB).map(n=>`<option value="${esc(n)}" ${m&&m.name===n?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="mini" data-mode="${i}" ${m?'':'disabled'}>${m&&m.mode==='REP'?'Rep':'Sec'}</button><div class="sv"><button data-tg="${i}:-1" ${m?'':'disabled'} aria-label="Kurangi">−</button><b>${m?m.target+(m.mode==='TIME'?'s':'x'):'–'}</b><button data-tg="${i}:1" ${m?'':'disabled'} aria-label="Tambah">+</button></div></div>`).join('');
+ $('slots').innerHTML=DRAFT.map((m,i)=>`<div class="slot"><span class="sn">${i+1}</span><input list="gl" data-i="${i}" value="${esc(m?m.name:'')}" placeholder="Ketik nama gerakan" aria-label="Gerakan ${i+1}" autocomplete="off"><button class="mini" data-mode="${i}" ${m?'':'disabled'}>${m&&m.mode==='REP'?'Rep':'Sec'}</button><div class="sv"><button data-tg="${i}:-1" ${m?'':'disabled'} aria-label="Kurangi">−</button><b>${m?m.target+(m.mode==='TIME'?'s':'x'):'–'}</b><button data-tg="${i}:1" ${m?'':'disabled'} aria-label="Tambah">+</button></div></div>`).join('');
 }
+on('btnAddEx',()=>{DRAFT.push(null);renderSlots();const x=$('slots').querySelectorAll('input');if(x.length)x[x.length-1].focus();});
 on('btnSaveEx',()=>{P().moves=DRAFT.filter(Boolean).map(m=>({...m}));save();toast('Workout tersimpan.');go('setting');});
 
 /* AUDIO & WAKE LOCK */
@@ -603,7 +443,7 @@ let LAST=null;
 function buildQueue(){
  const p=P(),q=[],mv=p.moves;
  for(let r=1;r<=p.round;r++) mv.forEach((m,i)=>{
-  const lib=LIB[m.name]||{met:2.8};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5});
+  const lib=LIB[m.name]||{met:3.5};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5});
   q.push({type:'WORK',mode:m.mode,name:m.name,target:m.target,round:r,totalRounds:p.round,met:lib.met});
   const isLast=r===p.round&&i===mv.length-1;
   if(!isLast&&p.rest>0){const nx=mv[(i+1)%mv.length];q.push({type:'REST',mode:'TIME',name:'Rest',target:p.rest,nextName:nx.name,round:r,totalRounds:p.round,met:2});}
@@ -709,14 +549,100 @@ function programMD(){
 }
 function fullMD(){
  const u=DB.userProfile,L=levelInfo();
- let o=`# TIMER'S APP MEMORY CARD\n\n## Profile\n- Name: ${u.name||''}\n- Age: ${u.age??''}\n- Height: ${u.height??''}\n- Weight: ${u.weight??''}\n\n## Stats\n- Level: ${L.lvl}\n- XP: ${L.xp}\n- Monthly Points: ${monthXp()}\n- Streak: ${weekKeys().join(', ')}\n\n## Settings\n- Sound: ${DB.settings.soundEnabled}\n\n## Custom Moves\n`;
- DB.customMoves.forEach(m=>{o+=`- ${m.name} | ${m.target}${m.mode==='TIME'?'s':'x'} | met ${m.met||2.8}\n`;});
- o+='\n## History\n';
+ let o=`# TIMER'S APP MEMORY CARD\n\n## Profile\n- Name: ${u.name||''}\n- Age: ${u.age??''}\n- Height: ${u.height??''}\n- Weight: ${u.weight??''}\n\n## Stats\n- Level: ${L.lvl}\n- XP: ${L.xp}\n- Monthly Points: ${monthXp()}\n- Streak: ${weekKeys().join(', ')}\n\n## Settings\n- Sound: ${DB.settings.soundEnabled}\n\n## History\n`;
  DB.history.forEach(h=>{o+=`- ${h.date} | ${h.name} | ${h.durationSec} | ${Math.round(h.calories||0)} | ${h.ankleStatus||'Aman'} | ${xpOf(h)}\n`;});
  for(const k in DB.presets){const p=DB.presets[k];o+=`\n## Program: ${k}\n- Mode: ${k}\n- Round: ${p.round}\n- Rest: ${p.rest}s\n- Time: ${p.time}s\n`;p.moves.forEach(m=>{o+=`- ${m.name} | ${m.target}${m.mode==='TIME'?'s':'x'} | rest ${p.rest}s\n`;});}
  return o;
 }
-function parseMD(text){
+function parseFlex(text){
+ const R={progs:[],prof:{},stats:{},sound:null,hist:[],found:0,bad:0};
+ let sec='',prog=null;
+ const newProg=n=>{prog={name:n,mode:'',round:null,rest:null,time:null,moves:[]};R.progs.push(prog);return prog;};
+ const cur=()=>prog||newProg('Custom');
+ const KEYS={mode:'mode',round:'round',putaran:'round',set:'round',ronde:'round',rest:'rest',istirahat:'rest',time:'time',durasi:'time',nama:'name',name:'name',usia:'age',age:'age',tinggi:'height',height:'height',berat:'weight',weight:'weight',xp:'xp',suara:'sound',sound:'sound'};
+ const isMin=u=>/^(menit|min|mnt)$/i.test(u||'');
+ const toSec=(n,u)=>isMin(u)?n*60:n;
+ const num=v=>{const m=String(v).match(/(\d+)\s*(menit|min|mnt)?/i);return m?toSec(+m[1],m[2]):null;};
+ for(const raw of String(text).split(/\r?\n/)){
+  let l=raw.replace(/\*\*|__|`/g,'').replace(/^\s*(?:[-*•]|\d+[.)])\s+/,'').trim();
+  if(!l||/^[\s|:\-]+$/.test(l))continue;
+  if(l.startsWith('|'))l=l.replace(/^\|\s*/,'').replace(/\s*\|$/,'');
+  let m;
+  if(m=l.match(/^#{1,6}\s*(.+)$/)){
+   const t=m[1].trim(),tl=t.toLowerCase(),after=t.includes(':')?t.split(':').slice(1).join(':').trim():'';
+   if(/riwayat|history/.test(tl))sec='history';
+   else if(/profil|profile|identitas/.test(tl))sec='profile';
+   else if(/stat/.test(tl))sec='stats';
+   else if(/setting|pengaturan/.test(tl))sec='settings';
+   else if(/program|rencana|plan|workout|rutinitas|routine/.test(tl)&&!/gerakan/.test(tl)){newProg(after||t);sec='program';}
+   else if(/gerakan|exercise|movement|latihan|daftar/.test(tl)){sec='program';if(!prog)newProg('Custom');}
+   else sec='';
+   continue;
+  }
+  if(sec==='history'&&l.includes('|')){
+   const pt=l.split('|').map(x=>x.trim());
+   const d=new Date(pt[0]);
+   if(!isNaN(d)&&pt.length>=3){R.hist.push({id:uid(),name:pt[1]||'Workout',date:localISO(d),durationSec:+pt[2]||0,calories:+pt[3]||0,ankleStatus:pt[4]||'Aman',xp:pt[5]?+pt[5]:undefined,moves:[]});R.found++;}
+   else R.bad++;
+   continue;
+  }
+  if(m=l.match(/^([A-Za-z][A-Za-z ]{0,24}?)\s*[:=]\s*(.+)$/)){
+   const k=m[1].trim().toLowerCase(),v=m[2].trim();
+   if(sec==='profile'){const pk=KEYS[k];if(['name','age','height','weight'].includes(pk)&&v){R.prof[pk]=v;R.found++;}continue;}
+   if(sec==='stats'){if(k==='xp'&&v){R.stats.xp=+v||0;R.found++;}continue;}
+   if(sec==='settings'){if(KEYS[k]==='sound'){R.sound=/true|ya|on|aktif|iya/i.test(v);R.found++;}continue;}
+   if(/program/.test(k)){newProg(v);sec='program';R.found++;continue;}
+   if(KEYS[k]){const p=cur(),kk=KEYS[k];if(kk==='mode')p.mode=v;else if(kk==='round')p.round=num(v);else if(kk==='rest')p.rest=num(v);else if(kk==='time')p.time=num(v);else if(kk==='name')p.name=v;R.found++;continue;}
+  }
+  const tm=l.match(/(\d+)\s*(menit|min|mnt|detik|dtk|secs?|seconds?|s|x|reps?|rep|kali|repetisi)\b/i);
+  if(tm&&!['profile','stats','settings'].includes(sec)){
+   const unit=tm[2];
+   const name=l.slice(0,tm.index).split('(')[0].replace(/[\s|:\-–—(,]+$/,'').replace(/^[\s|:\-–—]+/,'').trim();
+   const restM=l.match(/(?:rest|istirahat)\s*(\d+)/i);
+   if(/^(rest|istirahat)\b/i.test(name)){cur().rest=toSec(+tm[1],unit);continue;}
+   if(!name){R.bad++;continue;}
+   const canon=Object.keys(LIB).find(k=>k.toLowerCase()===name.toLowerCase())||name.slice(0,60);
+   let mode;
+   if(/^(x|reps?|rep|kali|repetisi)$/i.test(unit))mode='REP';
+   else if(/^(s|secs?|seconds?|detik|dtk|menit|min|mnt)$/i.test(unit))mode='TIME';
+   else mode=(LIB[canon]||{mode:'TIME'}).mode;
+   cur().moves.push({name:canon,mode,target:toSec(+tm[1],unit),rest:restM?+restM[1]:null});R.found++;
+  }
+ }
+ return R;
+}
+function parseLoose(text){
+ const R={progs:[],prof:{},stats:{},sound:null,hist:[],found:0,bad:0};
+ const p={name:'Custom',mode:'',round:null,rest:null,time:null,moves:[]};
+ for(const raw of String(text).split(/\r?\n/)){
+  const l=raw.replace(/\*\*|__|`|\|/g,' ').replace(/^\s*(?:[-*\u2022>]|\d+[.)])\s+/,'').replace(/^#+\s*/,'').trim();
+  if(!l)continue;
+  const kv=l.match(/^([A-Za-z ]{2,24}?)\s*:\s*(.+)$/);
+  if(kv){
+   const k=kv[1].trim().toLowerCase(),v=kv[2].trim();
+   if(/program/.test(k)){p.name=v;continue;}
+   if(k==='mode'){p.mode=v;continue;}
+   if(/^(round|putaran|set|ronde)$/.test(k)){const n=v.match(/\d+/);if(n)p.round=+n[0];continue;}
+   if(/^(rest|istirahat)$/.test(k)){const n=v.match(/\d+/);if(n)p.rest=+n[0]*(/menit/i.test(v)?60:1);continue;}
+   if(/^(time|durasi)$/.test(k)){const n=v.match(/\d+/);if(n)p.time=+n[0];continue;}
+  }
+  const tm=l.match(/(\d+)\s*(menit|min|detik|dtk|secs?|s|x|reps?|rep|kali|repetisi)?\b/i);
+  if(!tm)continue;
+  const name=l.slice(0,tm.index).split('(')[0].replace(/[\s:\-\u2013\u2014,]+$/,'').replace(/^[\s:\-\u2013\u2014,]+/,'').trim();
+  const u=(tm[2]||'').toLowerCase();
+  if(/^(rest|istirahat)\b/i.test(name)){p.rest=+tm[1]*(/menit|min/.test(u)?60:1);continue;}
+  if(!name)continue;
+  const canon=Object.keys(LIB).find(k=>k.toLowerCase()===name.toLowerCase())||name.slice(0,60);
+  const mode=/^(x|reps?|rep|kali|repetisi)$/.test(u)?'REP':u===''?(LIB[canon]?LIB[canon].mode:'TIME'):'TIME';
+  const target=+tm[1]*(/menit|min/.test(u)?60:1);
+  const rr=l.match(/(?:rest|istirahat)\s*(\d+)/i);
+  p.moves.push({name:canon,mode,target,rest:rr?+rr[1]:null});
+ }
+ if(p.moves.length){R.progs.push(p);R.found=p.moves.length;}
+ return R;
+}
+function parseMD(text){const R=parseFlex(text);return R.found?R:parseLoose(text);}
+function parseMDStrict(text){
  const R={progs:[],prof:{},stats:{},sound:null,hist:[],found:0,bad:0};let sec='',prog=null;
  const newProg=n=>{prog={name:n,mode:'',round:null,rest:null,time:null,moves:[]};R.progs.push(prog);};
  for(const raw of String(text).split(/\r?\n/)){
@@ -725,24 +651,19 @@ function parseMD(text){
   if(m=l.match(/^##\s*Program:\s*(.+)$/i)){newProg(m[1].trim());sec='program';continue;}
   if(m=l.match(/^##\s*(.+)$/)){
    const t=m[1].toLowerCase();
-   sec=t.includes('profile')?'profile':t.includes('stat')?'stats':t.includes('setting')?'settings':t.includes('history')?'history':t.includes('custom moves')?'custommoves':t.includes('gerakan')?'program':'';
+   sec=t.includes('profile')?'profile':t.includes('stat')?'stats':t.includes('setting')?'settings':t.includes('history')?'history':t.includes('gerakan')?'program':'';
    if(sec==='program'&&!prog)newProg('Custom');
    continue;
   }
   if(l.startsWith('- ')&&l.includes('|')){
    const pt=l.slice(2).split('|').map(x=>x.trim());
-   if(sec==='custommoves'){
-    const mm=(pt[1]||'').match(/(\d+)\s*([sx])/i);
-    if(pt[0]&&mm){registerCustomMove(pt[0],mm[2].toLowerCase()==='s'?'TIME':'REP',+mm[1],2.8);R.found++;}else R.bad++;
-    continue;
-   }
    if(sec==='history'){
     const d=new Date(pt[0]);
     if(!isNaN(d)&&pt.length>=3){R.hist.push({id:uid(),name:pt[1]||'Workout',date:localISO(d),durationSec:+pt[2]||0,calories:+pt[3]||0,ankleStatus:pt[4]||'Aman',xp:pt[5]?+pt[5]:undefined,moves:[]});R.found++;}else R.bad++;
     continue;
    }
    const mm=(pt[1]||'').match(/(\d+)\s*([sx])/i),rr=(pt[2]||'').match(/rest\s*(\d+)/i);
-   if(sec==='program'&&prog&&pt[0]&&mm){const mode=mm[2].toLowerCase()==='s'?'TIME':'REP',target=+mm[1];prog.moves.push({name:pt[0],mode,target,rest:rr?+rr[1]:null});R.found++;}
+   if(sec==='program'&&prog&&pt[0]&&mm){prog.moves.push({name:pt[0],mode:mm[2].toLowerCase()==='s'?'TIME':'REP',target:+mm[1],rest:rr?+rr[1]:null});R.found++;}
    else R.bad++;
    continue;
   }
@@ -765,8 +686,6 @@ function applyMD(text){
  const R=parseMD(text);
  if(!R.found){toast('Memory Card tidak dapat dibaca.');return false;}
  for(const k in R.prof)DB.userProfile[k]=k==='name'?R.prof[k]:(parseFloat(R.prof[k])||null);
- const importedMoves=[];
- R.progs.forEach(p=>p.moves.forEach(m=>{const n=registerCustomMove(m.name,m.mode,m.target,2.8);if(n)importedMoves.push(n);}));
  if(R.sound!==null)DB.settings.soundEnabled=R.sound;
  R.hist.forEach(h=>{if(!DB.history.some(x=>x.date===h.date&&x.name===h.name))DB.history.push(h);});
  R.progs.forEach(p=>{
@@ -777,7 +696,7 @@ function applyMD(text){
   DB.settings.activePreset=key;
  });
  save();renderAll();
- toast(R.bad?'Memory Card tidak lengkap. Bagian yang bisa dibaca tetap diimpor.':'Memory Card berhasil diimpor.');
+ toast(R.bad?'Memory Card tidak lengkap. Bagian yang bisa dibaca tetap diimpor.':'Memory Card berhasil diimpor: '+R.progs.reduce((s,p)=>s+p.moves.length,0)+' gerakan.');
  return true;
 }
 on('mdBtn',()=>{$('mem').hidden=false;});
@@ -827,14 +746,15 @@ document.addEventListener('click',e=>{
  if(t.dataset.f){hf=t.dataset.f;renderHistory();return;}
 });
 document.addEventListener('change',e=>{
- if(e.target.matches('select[data-i]')){
-  const i=+e.target.dataset.i,v=e.target.value,lib=LIB[v]||{mode:'TIME'};
+ if(e.target.matches('input[data-i]')){
+  const i=+e.target.dataset.i,v=e.target.value.trim(),lib=LIB[v]||{mode:'TIME'};
   DRAFT[i]=v?{name:v,mode:lib.mode,target:lib.mode==='TIME'?P().time:(lib.target||12)}:null;
   renderSlots();
  }
 });
 
 /* BOOT */
+document.getElementById('gl').innerHTML=Object.keys(LIB).map(n=>`<option value="${esc(n)}">`).join('');
 go(DB.userProfile.name?'home':'onboarding');
 </script>
 </body>
