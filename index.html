@@ -242,284 +242,6 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
   <button class="htab on" data-f="all">All</button>
   <button class="htab" data-f="minggu">Minggu</button>
   <button class="htab" data-f="bulan">Bulan</button>
-  <button class="htab" data-f="custom">Custom</but0)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:40}
-.sheet{width:min(430px,100%);background:#11150F;border:1px solid var(--line);border-radius:26px 26px 0 0;padding:16px;max-height:90vh;overflow-y:auto}
-</style>
-</head>
-<body>
-<div id="app">
-
-<section id="s-onboarding" class="screen">
- <div class="hdr"><span style="width:44px"></span><h1>Timer's App</h1><span style="width:44px"></span></div>
- <div class="card">
-  <p class="mut c">Isi profilmu. Berat dipakai untuk estimasi kalori.</p>
-  <label>Nama<input id="iName" type="text" placeholder="Nama kamu"></label>
-  <label>Usia (tahun)<input id="iAge" type="number" inputmode="numeric"></label>
-  <label>Tinggi (cm)<input id="iH" type="number" inputmode="numeric"></label>
-  <label>Berat (kg)<input id="iW" type="number" inputmode="decimal"></label>
-  <label>Dropbox Access Token (opsional)<input id="iTok" type="password" placeholder="Kosongkan jika tidak dipakai"></label>
- </div>
- <button class="btn" id="pSave">Time Start</button>
-</section>
-
-<section id="s-home" class="screen">
- <div class="hdr">
-  <div class="row"><div class="av" id="av">P</div><div class="grt">Selamat Datang,<b id="hName"></b>di Timer's App</div></div>
- </div>
- <div class="card row">
-  <div id="rings" class="rings"></div>
-  <ul id="legend" class="legend"></ul>
- </div>
- <div class="card">
-  <div class="row between">
-   <div><small class="mut">Monthly Point</small><div class="big" id="monthPts">0</div></div>
-   <svg id="spark" class="spark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
-  </div>
- </div>
- <div class="card">
-  <div class="row between">
-   <div><small class="mut">Quests Level Daily</small><div class="big" id="lvl">Lvl 1</div><small class="mut" id="lvlXp"></small></div>
-   <span class="rank" id="rank">ROOKIE</span>
-  </div>
-  <div class="xpbar"><i id="lvlBar" style="width:0"></i></div>
-  <div id="week" class="week"></div>
-  <small class="mut">Streak <b id="streak">0</b> hari · Never Miss Twice</small>
- </div>
- <div class="grid2">
-  <button class="btn ghost" data-go="setting">Workout Setting</button>
-  <button class="btn ghost" data-go="history">History</button>
- </div>
- <div class="card">
-  <small class="mut">Data</small>
-  <div class="grid2" style="margin-top:8px">
-   <button class="btn ghost" id="jsonExp">Export JSON</button>
-   <button class="btn ghost" id="jsonImp">Import JSON</button>
-   <button class="btn ghost" id="dbxBak">Dropbox Backup</button>
-   <button class="btn ghost" id="dbxRes">Dropbox Restore</button><button class="btn ghost" id="resetBtn" style="grid-column:1/-1;color:#ff5a5a;border-color:rgba(255,90,90,.45)">Reset Semua Data</button>
-  </div>
- </div>
- <button class="btn" id="btnStart"><svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px;fill:currentColor;stroke:none" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg> Mulai Latihan</button>
- <button class="btn ghost" id="btnResume" hidden>Lanjut Latihan</button>
-</section>
-
-<section id="s-timer" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Timer</h1><button class="ib" data-go="setting" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
- <div class="card tcard">
-  <div class="row between mut"><span id="tRound">Round - / -</span><span id="tKcal"><svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg> 0 kcal</span></div>
-  <div class="ringbox">
-   <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" class="trk"/><circle id="tArc" cx="100" cy="100" r="90" class="arc" stroke-dasharray="565.49" stroke-dashoffset="565.49"/></svg>
-   <div class="tcenter"><div id="tBig" class="tbig">00:00</div><div id="tMsg" class="mut">Siap</div></div>
-  </div>
- </div>
- <div class="card row between">
-  <div><small class="mut">Name Exercise</small><div class="ename" id="tName">-</div><small class="mut">Next: <b id="tNext">-</b></small></div>
-  <div class="rt"><small class="mut">Your Level Now</small><br><b id="tRank">ROOKIE</b></div>
- </div>
- <div class="ctrl">
-  <button class="ib big" id="prevBtn" aria-label="Sebelumnya"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-  <button class="play" id="playBtn" aria-label="Main atau jeda"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-  <button class="ib big" id="skipBtn" aria-label="Lewati atau selesai set"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><path d="M19 5v14"/></svg></button>
- </div>
- <p class="mut c" id="tHint"></p>
-</section>
-
-<section id="s-setting" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Setting</h1><button class="ib mdb" id="mdBtn" aria-label="Memory Card">.md</button></div>
- <div class="presets">
-  <button class="pcard" data-p="Fast"><span><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Fast</button>
-  <button class="pcard" data-p="Recovery"><span><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span>Recovery</button>
-  <button class="pcard" data-p="Warm-up"><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg></span>Warm-up</button>
-  <button class="pcard" data-p="Custom"><span><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span>Custom</button>
- </div>
- <div class="card">
-  <div class="step"><span>Time</span><div class="sv"><button data-step="time:-1" aria-label="Kurangi">−</button><b id="vTime"></b><button data-step="time:1" aria-label="Tambah">+</button></div></div>
-  <div class="step"><span>Rest</span><div class="sv"><button data-step="rest:-1" aria-label="Kurangi">−</button><b id="vRest"></b><button data-step="rest:1" aria-label="Tambah">+</button></div></div>
-  <div class="step"><span>Round</span><div class="sv"><button data-step="round:-1" aria-label="Kurangi">−</button><b id="vRound"></b><button data-step="round:1" aria-label="Tambah">+</button></div></div>
- </div>
- <div class="card">
-  <div class="mut" style="margin-bottom:8px">Your Exercise · Status: <b id="pStatus"></b></div>
-  <div id="qList"></div>
-  <div class="grid2" style="margin-top:8px">
-   <button class="btn ghost" data-go="exercise">Create Movement →</button>
-   <button class="btn ghost" id="btnRand"><svg class="ic" style="display:inline-block;vertical-align:-5px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 7h3c2 0 3 1 4 3l2 4c1 2 2 3 4 3h3M4 17h3c2 0 3-1 4-3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>Acak Menu</button>
-  </div>
- </div>
- <div class="card"><small class="mut">Panduan suara: persiapan, cara gerakan, dan napas saat rest</small><button class="btn ghost" id="voiceBtn" style="margin:8px 0 0">Suara Panduan: ON</button><button class="btn ghost" id="voiceTest" style="margin:0">Tes Suara</button></div>
- <button class="btn" id="btnStartW">Start Workout →</button>
-</section>
-
-<section id="s-exercise" class="screen">
- <div class="hdr"><button class="ib" data-go="setting" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Exercise Setting</h1><span style="width:44px"></span></div>
- <datalist id="gl"></datalist><div id="slots"></div>
- <button class="btn ghost" id="btnAddEx">+ Tambah Gerakan</button><button class="btn" id="btnSaveEx">Save Workout →</button>
-</section>
-
-<section id="s-summary" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Summary</h1><button class="ib" id="sumExp" aria-label="Export ringkasan"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button></div>
- <div class="trophy">
-  <svg viewBox="0 0 120 120" fill="none" stroke="#8CE027" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 18h48v26a24 24 0 0 1-48 0z"/><path d="M36 28H20a14 14 0 0 0 16 22M84 28h16a14 14 0 0 1-16 22"/><path d="M60 68v20M42 102h36M50 88h20"/></svg>
-  <p class="mut">hari ini kamu sungguh</p><b>Hebat, Kawan!</b>
- </div>
- <div class="tstat">
-  <div class="card"><small class="mut">Calories</small><b id="ssKcal">0</b><small class="mut">kcal</small></div>
-  <div class="card"><small class="mut">Total Time</small><b id="ssTime">00:00</b><small class="mut">MM:SS</small></div>
- </div>
- <div class="card">
-  <small class="mut">Recovery Check-in</small>
-  <div class="ank"><button data-ankle="Aman">Aman</button><button data-ankle="Agak Pegal">Agak Pegal</button><button data-ankle="Nyeri">Nyeri</button></div>
- </div>
- <div class="grid2">
-  <button class="btn ghost" id="ulangi">Ulangi</button>
-  <button class="btn" id="sumHome">Home</button>
- </div>
-</section>
-
-<section id="s-history" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout History</h1><span style="width:44px"></span></div>
- <div class="tabs">
-  <button class="htab on" data-f="all">All</button>
-  <button class="htab" data-f="minggu">Minggu</button>
-  <button class="htab" data-f="bulan">Bulan</button>
-  <button class="htab" data-f="custom">Custom</but0)}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:40}
-.sheet{width:min(430px,100%);background:#11150F;border:1px solid var(--line);border-radius:26px 26px 0 0;padding:16px;max-height:90vh;overflow-y:auto}
-</style>
-</head>
-<body>
-<div id="app">
-
-<section id="s-onboarding" class="screen">
- <div class="hdr"><span style="width:44px"></span><h1>Timer's App</h1><span style="width:44px"></span></div>
- <div class="card">
-  <p class="mut c">Isi profilmu. Berat dipakai untuk estimasi kalori.</p>
-  <label>Nama<input id="iName" type="text" placeholder="Nama kamu"></label>
-  <label>Usia (tahun)<input id="iAge" type="number" inputmode="numeric"></label>
-  <label>Tinggi (cm)<input id="iH" type="number" inputmode="numeric"></label>
-  <label>Berat (kg)<input id="iW" type="number" inputmode="decimal"></label>
-  <label>Dropbox Access Token (opsional)<input id="iTok" type="password" placeholder="Kosongkan jika tidak dipakai"></label>
- </div>
- <button class="btn" id="pSave">Time Start</button>
-</section>
-
-<section id="s-home" class="screen">
- <div class="hdr">
-  <div class="row"><div class="av" id="av">P</div><div class="grt">Selamat Datang,<b id="hName"></b>di Timer's App</div></div>
- </div>
- <div class="card row">
-  <div id="rings" class="rings"></div>
-  <ul id="legend" class="legend"></ul>
- </div>
- <div class="card">
-  <div class="row between">
-   <div><small class="mut">Monthly Point</small><div class="big" id="monthPts">0</div></div>
-   <svg id="spark" class="spark" viewBox="0 0 300 60" preserveAspectRatio="none"></svg>
-  </div>
- </div>
- <div class="card">
-  <div class="row between">
-   <div><small class="mut">Quests Level Daily</small><div class="big" id="lvl">Lvl 1</div><small class="mut" id="lvlXp"></small></div>
-   <span class="rank" id="rank">ROOKIE</span>
-  </div>
-  <div class="xpbar"><i id="lvlBar" style="width:0"></i></div>
-  <div id="week" class="week"></div>
-  <small class="mut">Streak <b id="streak">0</b> hari · Never Miss Twice</small>
- </div>
- <div class="grid2">
-  <button class="btn ghost" data-go="setting">Workout Setting</button>
-  <button class="btn ghost" data-go="history">History</button>
- </div>
- <div class="card">
-  <small class="mut">Data</small>
-  <div class="grid2" style="margin-top:8px">
-   <button class="btn ghost" id="jsonExp">Export JSON</button>
-   <button class="btn ghost" id="jsonImp">Import JSON</button>
-   <button class="btn ghost" id="dbxBak">Dropbox Backup</button>
-   <button class="btn ghost" id="dbxRes">Dropbox Restore</button><button class="btn ghost" id="resetBtn" style="grid-column:1/-1;color:#ff5a5a;border-color:rgba(255,90,90,.45)">Reset Semua Data</button>
-  </div>
- </div>
- <button class="btn" id="btnStart"><svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px;fill:currentColor;stroke:none" viewBox="0 0 24 24"><path d="M7 5v14l12-7z"/></svg> Mulai Latihan</button>
- <button class="btn ghost" id="btnResume" hidden>Lanjut Latihan</button>
-</section>
-
-<section id="s-timer" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Timer</h1><button class="ib" data-go="setting" aria-label="Pengaturan"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button></div>
- <div class="card tcard">
-  <div class="row between mut"><span id="tRound">Round - / -</span><span id="tKcal"><svg class="ic" style="display:inline-block;width:16px;height:16px;vertical-align:-3px" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg> 0 kcal</span></div>
-  <div class="ringbox">
-   <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" class="trk"/><circle id="tArc" cx="100" cy="100" r="90" class="arc" stroke-dasharray="565.49" stroke-dashoffset="565.49"/></svg>
-   <div class="tcenter"><div id="tBig" class="tbig">00:00</div><div id="tMsg" class="mut">Siap</div></div>
-  </div>
- </div>
- <div class="card row between">
-  <div><small class="mut">Name Exercise</small><div class="ename" id="tName">-</div><small class="mut">Next: <b id="tNext">-</b></small></div>
-  <div class="rt"><small class="mut">Your Level Now</small><br><b id="tRank">ROOKIE</b></div>
- </div>
- <div class="ctrl">
-  <button class="ib big" id="prevBtn" aria-label="Sebelumnya"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-  <button class="play" id="playBtn" aria-label="Main atau jeda"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-  <button class="ib big" id="skipBtn" aria-label="Lewati atau selesai set"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v14l10-7z"/><path d="M19 5v14"/></svg></button>
- </div>
- <p class="mut c" id="tHint"></p>
-</section>
-
-<section id="s-setting" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Setting</h1><button class="ib mdb" id="mdBtn" aria-label="Memory Card">.md</button></div>
- <div class="presets">
-  <button class="pcard" data-p="Fast"><span><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Fast</button>
-  <button class="pcard" data-p="Recovery"><span><svg class="ic" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg></span>Recovery</button>
-  <button class="pcard" data-p="Warm-up"><span><svg class="ic" viewBox="0 0 24 24"><path d="M12 3c1 3 4 5 4 9a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-8z"/></svg></span>Warm-up</button>
-  <button class="pcard" data-p="Custom"><span><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></span>Custom</button>
- </div>
- <div class="card">
-  <div class="step"><span>Time</span><div class="sv"><button data-step="time:-1" aria-label="Kurangi">−</button><b id="vTime"></b><button data-step="time:1" aria-label="Tambah">+</button></div></div>
-  <div class="step"><span>Rest</span><div class="sv"><button data-step="rest:-1" aria-label="Kurangi">−</button><b id="vRest"></b><button data-step="rest:1" aria-label="Tambah">+</button></div></div>
-  <div class="step"><span>Round</span><div class="sv"><button data-step="round:-1" aria-label="Kurangi">−</button><b id="vRound"></b><button data-step="round:1" aria-label="Tambah">+</button></div></div>
- </div>
- <div class="card">
-  <div class="mut" style="margin-bottom:8px">Your Exercise · Status: <b id="pStatus"></b></div>
-  <div id="qList"></div>
-  <div class="grid2" style="margin-top:8px">
-   <button class="btn ghost" data-go="exercise">Create Movement →</button>
-   <button class="btn ghost" id="btnRand"><svg class="ic" style="display:inline-block;vertical-align:-5px;margin-right:6px" viewBox="0 0 24 24"><path d="M4 7h3c2 0 3 1 4 3l2 4c1 2 2 3 4 3h3M4 17h3c2 0 3-1 4-3M17 4l3 3-3 3M17 14l3 3-3 3"/></svg>Acak Menu</button>
-  </div>
- </div>
- <div class="card"><small class="mut">Panduan suara: persiapan, cara gerakan, dan napas saat rest</small><button class="btn ghost" id="voiceBtn" style="margin:8px 0 0">Suara Panduan: ON</button><button class="btn ghost" id="voiceTest" style="margin:0">Tes Suara</button></div>
- <button class="btn" id="btnStartW">Start Workout →</button>
-</section>
-
-<section id="s-exercise" class="screen">
- <div class="hdr"><button class="ib" data-go="setting" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Exercise Setting</h1><span style="width:44px"></span></div>
- <datalist id="gl"></datalist><div id="slots"></div>
- <button class="btn ghost" id="btnAddEx">+ Tambah Gerakan</button><button class="btn" id="btnSaveEx">Save Workout →</button>
-</section>
-
-<section id="s-summary" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout Summary</h1><button class="ib" id="sumExp" aria-label="Export ringkasan"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 14v6h14v-6"/></svg></button></div>
- <div class="trophy">
-  <svg viewBox="0 0 120 120" fill="none" stroke="#8CE027" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 18h48v26a24 24 0 0 1-48 0z"/><path d="M36 28H20a14 14 0 0 0 16 22M84 28h16a14 14 0 0 1-16 22"/><path d="M60 68v20M42 102h36M50 88h20"/></svg>
-  <p class="mut">hari ini kamu sungguh</p><b>Hebat, Kawan!</b>
- </div>
- <div class="tstat">
-  <div class="card"><small class="mut">Calories</small><b id="ssKcal">0</b><small class="mut">kcal</small></div>
-  <div class="card"><small class="mut">Total Time</small><b id="ssTime">00:00</b><small class="mut">MM:SS</small></div>
- </div>
- <div class="card">
-  <small class="mut">Recovery Check-in</small>
-  <div class="ank"><button data-ankle="Aman">Aman</button><button data-ankle="Agak Pegal">Agak Pegal</button><button data-ankle="Nyeri">Nyeri</button></div>
- </div>
- <div class="grid2">
-  <button class="btn ghost" id="ulangi">Ulangi</button>
-  <button class="btn" id="sumHome">Home</button>
- </div>
-</section>
-
-<section id="s-history" class="screen">
- <div class="hdr"><button class="ib" data-go="home" aria-label="Kembali"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><h1>Workout History</h1><span style="width:44px"></span></div>
- <div class="tabs">
-  <button class="htab on" data-f="all">All</button>
-  <button class="htab" data-f="minggu">Minggu</button>
-  <button class="htab" data-f="bulan">Bulan</button>
   <button class="htab" data-f="custom">Custom</button>
  </div>
  <div class="row custom" id="hCustom" hidden><input type="date" id="hFrom"><input type="date" id="hTo"></div>
@@ -547,6 +269,7 @@ textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px;marg
  </div>
 </div>
 
+<div class="modal" id="addMd" hidden><div class="sheet"><div class="row between" style="margin-bottom:10px"><h1 style="margin:0;font-size:16px">TAMBAH GERAKAN</h1><button class="ib" id="gCancel" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><label>Nama olahraga<input id="gName" type="text" placeholder="Contoh: Squat" autocomplete="off"></label><label>Penjelasan (dibacakan narator saat persiapan)<textarea id="gDesc" placeholder="Contoh: Berdiri kaki selebar bahu, turun perlahan seperti duduk, lalu naik lagi."></textarea></label><div class="row"><label style="flex:1">Mode<button class="btn ghost" id="gMode" type="button" style="margin:6px 0 0">Sec</button></label><label style="flex:1">Target<input id="gTarget" type="number" inputmode="numeric" placeholder="30 atau 12"></label></div><button class="btn" id="gSave">Simpan Gerakan</button></div></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="impMd" accept=".md,.txt,text/markdown,text/plain" hidden>
 <input type="file" id="impJson" accept=".json,application/json" hidden>
@@ -603,7 +326,7 @@ pickVoice();
 function say(t){try{if(!DB.settings.voiceEnabled||!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';if(!VOICE)pickVoice();if(VOICE)u.voice=VOICE;u.rate=0.95;speechSynthesis.cancel();speechSynthesis.resume();speechSynthesis.speak(u);}catch(e){}}
 function voiceFor(st,i){
  if(st.type==='REST'){const ng=GUIDE[st.nextName]||{prep:''};say(`Istirahat ${st.target} detik. Tarik napas dalam. Berikutnya ${st.nextName}.`);return;}
- if(st.type==='PREP'){const ex=EXPLAIN[st.name]||{what:'',how:''};say(`Persiapan. ${st.name}. ${ex.what} ${ex.how} Mulai dalam ${st.target} detik.`);return;}
+ if(st.type==='PREP'){const ex=st.desc?{what:st.desc,how:''}:(EXPLAIN[st.name]||{what:'',how:''});say(`Persiapan. ${st.name}. ${ex.what} ${ex.how} Mulai dalam ${st.target} detik.`);return;}
  const g=GUIDE[st.name]||{prep:'',tip:''};
  const first=i===0?'Persiapan. ':'';
  const what=st.mode==='REP'?'Mulai.':`${st.target} detik.`;
@@ -700,7 +423,10 @@ function openExercise(){DRAFT=[...Array(Math.max(9,P().moves.length))].map((_,i)
 function renderSlots(){
  $('slots').innerHTML=DRAFT.map((m,i)=>`<div class="slot"><span class="sn">${i+1}</span><input list="gl" data-i="${i}" value="${esc(m?m.name:'')}" placeholder="Ketik nama gerakan" aria-label="Gerakan ${i+1}" autocomplete="off"><button class="mini" data-mode="${i}" ${m?'':'disabled'}>${m&&m.mode==='REP'?'Rep':'Sec'}</button><div class="sv"><button data-tg="${i}:-1" ${m?'':'disabled'} aria-label="Kurangi">−</button><b>${m?m.target+(m.mode==='TIME'?'s':'x'):'–'}</b><button data-tg="${i}:1" ${m?'':'disabled'} aria-label="Tambah">+</button></div></div>`).join('');
 }
-on('btnAddEx',()=>{DRAFT.push(null);renderSlots();const x=$('slots').querySelectorAll('input');if(x.length)x[x.length-1].focus();});
+on('btnAddEx',()=>{$('gName').value='';$('gDesc').value='';$('gTarget').value='';$('addMd').dataset.mode='TIME';$('gMode').textContent='Sec';$('addMd').hidden=false;setTimeout(()=>$('gName').focus(),50);});
+on('gMode',()=>{const m=$('addMd');m.dataset.mode=m.dataset.mode==='TIME'?'REP':'TIME';$('gMode').textContent=m.dataset.mode==='TIME'?'Sec':'Rep';});
+on('gCancel',()=>{$('addMd').hidden=true;});
+on('gSave',()=>{const name=$('gName').value.trim();if(!name){toast('Nama olahraga diisi dulu.');return;}const mode=$('addMd').dataset.mode||'TIME';const t=parseInt($('gTarget').value,10);const target=t>0?t:(mode==='TIME'?P().time:12);DRAFT.push({name:name.slice(0,60),mode,target,rest:null,desc:$('gDesc').value.trim().slice(0,300)||undefined});$('addMd').hidden=true;renderSlots();toast('Gerakan ditambahkan. Tekan Save Workout.');});
 on('btnSaveEx',()=>{P().moves=DRAFT.filter(Boolean).map(m=>({...m}));save();toast('Workout tersimpan.');go('setting');});
 
 /* AUDIO & WAKE LOCK */
@@ -721,7 +447,7 @@ let LAST=null;
 function buildQueue(){
  const p=P(),q=[],mv=p.moves;
  for(let r=1;r<=p.round;r++) mv.forEach((m,i)=>{
-  const lib=LIB[m.name]||{met:3.5};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5});
+  const lib=LIB[m.name]||{met:3.5};if(r===1)q.push({type:'PREP',mode:'TIME',name:m.name,target:10,round:1,totalRounds:p.round,nextName:m.name,met:2.5,desc:m.desc});
   q.push({type:'WORK',mode:m.mode,name:m.name,target:m.target,round:r,totalRounds:p.round,met:lib.met});
   const isLast=r===p.round&&i===mv.length-1;
   if(!isLast&&p.rest>0){const nx=mv[(i+1)%mv.length];q.push({type:'REST',mode:'TIME',name:'Rest',target:p.rest,nextName:nx.name,round:r,totalRounds:p.round,met:2});}
@@ -771,7 +497,7 @@ function renderTimer(){
  $('tNext').textContent=nextW?nextW.name:'Selesai';
  $('tMsg').textContent=st.type==='PREP'?'Siapkan Posisi':st.type==='REST'?'Istirahat Dulu':rep?'Ayo, Sebentar Lagi':(S.rem<=10?'Ayo, Sebentar Lagi':'Fokus Napas');
  $('skipBtn').title=rep&&st.type==='WORK'?'Selesaikan Set':'Lewati';
- $('tHint').textContent=st.type==='PREP'?(((EXPLAIN[st.name]||{}).what||'')+' '+((EXPLAIN[st.name]||{}).how||'')).trim():rep&&st.type==='WORK'?'Tekan ⏭ saat set selesai, lalu istirahat otomatis.':'';
+ $('tHint').textContent=st.type==='PREP'?(st.desc||((EXPLAIN[st.name]||{}).what||'')+' '+((EXPLAIN[st.name]||{}).how||'')).trim():rep&&st.type==='WORK'?'Tekan ⏭ saat set selesai, lalu istirahat otomatis.':'';
 }
 on('playBtn',()=>{if(!S.q.length){toast('Belum ada latihan aktif.');return;}setRunning(!S.running);});
 on('skipBtn',()=>{if(S.q.length)advance();});
@@ -919,7 +645,7 @@ function parseLoose(text){
  if(p.moves.length){R.progs.push(p);R.found=p.moves.length;}
  return R;
 }
-function parseMD(text){const R=parseFlex(text);return R.found?R:parseLoose(text);}
+function parseMD(text){const R=parseFlex(text);if(R.found)return R;const L=parseLoose(text);if(L.found)return L;const p={name:'Custom',mode:'',round:null,rest:null,time:null,moves:[]};String(text).split(/\r?\n/).map(x=>x.replace(/\*\*|__|`|\|/g,' ').replace(/^\s*(?:[-*\u2022>]|\d+[.)])\s+/,'').replace(/^#+\s*/,'').trim()).filter(Boolean).forEach(x=>p.moves.push({name:x.slice(0,60),mode:'TIME',target:30,rest:null}));if(p.moves.length){L.progs.push(p);L.found=p.moves.length;}return L;}
 function parseMDStrict(text){
  const R={progs:[],prof:{},stats:{},sound:null,hist:[],found:0,bad:0};let sec='',prog=null;
  const newProg=n=>{prog={name:n,mode:'',round:null,rest:null,time:null,moves:[]};R.progs.push(prog);};
@@ -962,7 +688,7 @@ function parseMDStrict(text){
 }
 function applyMD(text){
  const R=parseMD(text);
- if(!R.found){toast('Memory Card tidak dapat dibaca.');return false;}
+ if(!R.found){toast(String(text).trim()?'Isi kosong, tidak ada yang diimpor.':'Isi kosong, tidak ada yang diimpor.');return false;}
  for(const k in R.prof)DB.userProfile[k]=k==='name'?R.prof[k]:(parseFloat(R.prof[k])||null);
  if(R.sound!==null)DB.settings.soundEnabled=R.sound;
  R.hist.forEach(h=>{if(!DB.history.some(x=>x.date===h.date&&x.name===h.name))DB.history.push(h);});
@@ -1026,7 +752,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
  if(e.target.matches('input[data-i]')){
   const i=+e.target.dataset.i,v=e.target.value.trim(),lib=LIB[v]||{mode:'TIME'};
-  DRAFT[i]=v?{name:v,mode:lib.mode,target:lib.mode==='TIME'?P().time:(lib.target||12)}:null;
+  DRAFT[i]=v?{name:v,mode:lib.mode,target:lib.mode==='TIME'?P().time:(lib.target||12),desc:(DRAFT[i]&&DRAFT[i].desc)||undefined}:null;
   renderSlots();
  }
 });
